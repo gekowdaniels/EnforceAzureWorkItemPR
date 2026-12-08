@@ -23,7 +23,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - name: Run tests with coverage
-        run: npm test -- --coverage --coverageReporters=lcov --coverageReporters=text
+        run: npm test -- --coverage
       - name: Rebuild dist
         run: npm run build
       - name: Verify dist is up to date
