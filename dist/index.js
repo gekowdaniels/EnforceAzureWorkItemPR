@@ -29931,7 +29931,9 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.validateWorkItem = validateWorkItem;
 const INVALID_STATES = ['closed', 'removed'];
 async function validateWorkItem(orgUrl, project, id, token, fetchImpl = fetch, failOnClosed = true) {
-    const base = orgUrl.replace(/\/+$/, '');
+    let base = orgUrl;
+    while (base.endsWith('/'))
+        base = base.slice(0, -1);
     const scope = project ? `/${encodeURIComponent(project)}` : '';
     const url = `${base}${scope}/_apis/wit/workitems/${id}?fields=System.State&api-version=7.1`;
     const auth = Buffer.from(`:${token}`).toString('base64');

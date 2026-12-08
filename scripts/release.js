@@ -21,7 +21,7 @@ const commits = raw
   .filter(Boolean)
   .map(entry => {
     const [hash, subject, body = ''] = entry.split('\x1f');
-    const m = /^(\w+)(\([^)]*\))?(!)?:\s*(.+)$/.exec(subject);
+    const m = /^(\w+)(\([^)]*\))?(!)?: (.+)$/.exec(subject);
     if (!m) return null;
     return {
       hash: hash.slice(0, 7),

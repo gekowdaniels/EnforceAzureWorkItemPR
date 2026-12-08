@@ -12,7 +12,8 @@ export async function validateWorkItem(
   fetchImpl: typeof fetch = fetch,
   failOnClosed = true
 ): Promise<WorkItemResult> {
-  const base = orgUrl.replace(/\/+$/, '');
+  let base = orgUrl;
+  while (base.endsWith('/')) base = base.slice(0, -1);
   const scope = project ? `/${encodeURIComponent(project)}` : '';
   const url = `${base}${scope}/_apis/wit/workitems/${id}?fields=System.State&api-version=7.1`;
   const auth = Buffer.from(`:${token}`).toString('base64');
