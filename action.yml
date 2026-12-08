@@ -36,5 +36,5 @@ outputs:
   work-item-ids:
     description: Comma separated list of validated work item ids.
 runs:
-  using: node20
+  using: node24
   main: dist/index.js
