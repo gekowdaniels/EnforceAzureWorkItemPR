@@ -1,0 +1,37 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # Skip the commit this workflow creates
+    if: "!startsWith(github.event.head_commit.message, 'chore(release):')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bump version and update changelog
+        id: release
+        run: echo "version=$(node scripts/release.js)" >> "$GITHUB_OUTPUT"
+      - name: Commit, tag and push
+        if: steps.release.outputs.version != ''
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.yaml CHANGELOG.md
+          git commit -m "chore(release): v${VERSION}"
+          git tag "v${VERSION}"
+          git tag -f "v${VERSION%%.*}"
+          git push origin HEAD:main
+          git push origin "v${VERSION}"
+          git push -f origin "v${VERSION%%.*}"
