@@ -1,0 +1,40 @@
+name: Enforce Azure Work Item on PR
+description: Fails a pull request unless its description references a valid Azure DevOps work item (AB#123).
+author: gekowdaniels
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  azdo-org-url:
+    description: Azure DevOps organization URL, e.g. https://dev.azure.com/my-org
+    required: true
+  azdo-project:
+    description: Azure DevOps project name. Optional; work items are looked up org-wide when omitted.
+    required: false
+  azdo-token:
+    description: Azure DevOps personal access token with Work Items (Read) scope.
+    required: true
+  github-token:
+    description: GitHub token used to read the PR/custom properties and add the override label.
+    required: false
+    default: ${{ github.token }}
+  opt-in-property:
+    description: >
+      Optional name of a boolean repository custom property. When set, enforcement only runs if the
+      property is "true"; "false" or unset skips enforcement.
+    required: false
+  fail-on-closed:
+    description: Fail when the referenced work item is in the Closed or Removed state. Set to false to only require that it exists.
+    required: false
+    default: 'true'
+  bypass-users:
+    description: Comma or newline separated list of users/bots (e.g. dependabot[bot]) whose PRs bypass enforcement.
+    required: false
+outputs:
+  skipped:
+    description: "'true' when enforcement was skipped (opt-in off, bypass user, or override label)."
+  work-item-ids:
+    description: Comma separated list of validated work item ids.
+runs:
+  using: node24
+  main: dist/index.js
